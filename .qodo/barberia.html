@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbería El Clásico - Sistema de Citas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #fef7ed 0%, #fed7aa 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            color: #374151;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #d97706;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #b45309;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: #059669;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #047857;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-edit {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #1d4ed8;
+        }
+
+        .appointment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .appointment-card {
+            background: linear-gradient(135deg, #fef7ed 0%, #fef3c7 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .appointment-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .appointment-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-icon {
+            font-size: 1.5rem;
+        }
+
+        .info-text {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .edit-form {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            font-size: 1.2rem;
+            color: #6b7280;
+        }
+
+        .counter {
+            background: #d97706;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .footer p {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .appointment-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .appointment-actions {
+                justify-content: center;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>✂️ Barbería El Clásico</h1>
+            <p>Sistema de gestión de citas - Agenda, edita y elimina citas</p>
+        </div>
+
+        <!-- Formulario para agregar nueva cita -->
+        <div class="card">
+            <h2>🗓️ Agendar Nueva Cita</h2>
+            <form id="appointmentForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="clientName">Nombre del Cliente</label>
+                        <input type="text" id="clientName" placeholder="Ej: Juan Pérez" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="service">Servicio</label>
+                        <select id="service" required>
+                            <option value="">Seleccionar servicio</option>
+                            <option value="Corte clásico">Corte clásico</option>
+                            <option value="Corte moderno">Corte moderno</option>
+                            <option value="Corte + Barba">Corte + Barba</option>
+                            <option value="Afeitado completo">Afeitado completo</option>
+                            <option value="Arreglo de barba">Arreglo de barba</option>
+                            <option value="Corte infantil">Corte infantil</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Horario</label>
+                        <input type="text" id="time" placeholder="Ej: 2:30 PM" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">📅 Agendar Cita</button>
+            </form>
+        </div>
+
+        <!-- Lista de citas -->
+        <div class="card">
+            <h2>📋 Citas del Día <span class="counter" id="appointmentCounter">0</span></h2>
+            <div id="appointmentsList" class="appointment-list">
+                <!-- Las citas se generarán dinámicamente aquí -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>💡 Presiona Enter para agendar o guardar rápidamente</p>
+            <p>🕒 Horarios de atención: Lunes a Sábado 9:00 AM - 7:00 PM</p>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        let appointments = [
+            { id: 1, clientName: 'Juan Pérez', service: 'Corte clásico', time: '10:00 AM' },
+            { id: 2, clientName: 'Carlos López', service: 'Corte + Barba', time: '11:30 AM' }
+        ];
+        let editingId = null;
+
+        // Referencias a elementos del DOM
+        const form = document.getElementById('appointmentForm');
+        const appointmentsList = document.getElementById('appointmentsList');
+        const appointmentCounter = document.getElementById('appointmentCounter');
+
+        // Función para renderizar las citas
+        function renderAppointments() {
+            appointmentCounter.textContent = appointments.length;
+
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">✂️</div>
+                        <p>No hay citas agendadas. ¡Agenda la primera cita del día!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appointmentsList.innerHTML = appointments.map(appointment => `
+                <div class="appointment-card" data-id="${appointment.id}">
+                    ${editingId === appointment.id ? renderEditForm(appointment) : renderAppointmentView(appointment)}
+                </div>
+            `).join('');
+        }
+
+        // Función para renderizar la vista normal de una cita
+        function renderAppointmentView(appointment) {
+            return `
+                <div class="appointment-info">
+                    <div class="info-item">
+                        <span class="info-icon">👤</span>
+                        <span class="info-text">${appointment.clientName}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✂️</span>
+                        <span class="info-text">${appointment.service}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🕒</span>
+                        <span class="info-text">${appointment.time}</span>
+                    </div>
+                </div>
+                <div class="appointment-actions">
+                    <button class="btn btn-edit" onclick="startEditing(${appointment.id})">
+                        ✏️ Editar
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteAppointment(${appointment.id})">
+                        🗑️ Eliminar
+                    </button>
+                </div>
+            `;
+        }
+
+        // Función para renderizar el formulario de edición
+        function renderEditForm(appointment) {
+            return `
+                <div class="edit-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Cliente</label>
+                            <input type="text" id="editClientName" value="${appointment.clientName}">
+                        </div>
+                        <div class="form-group">
+                            <label>Servicio</label>
+                            <select id="editService">
+                                <option value="Corte clásico" ${appointment.service === 'Corte clásico' ? 'selected' : ''}>Corte clásico</option>
+                                <option value="Corte moderno" ${appointment.service === 'Corte moderno' ? 'selected' : ''}>Corte moderno</option>
+                                <option value="Corte + Barba" ${appointment.service === 'Corte + Barba' ? 'selected' : ''}>Corte + Barba</option>
+                                <option value="Afeitado completo" ${appointment.service === 'Afeitado completo' ? 'selected' : ''}>Afeitado completo</option>
+                                <option value="Arreglo de barba" ${appointment.service === 'Arreglo de barba' ? 'selected' : ''}>Arreglo de barba</option>
+                                <option value="Corte infantil" ${appointment.service === 'Corte infantil' ? 'selected' : ''}>Corte infantil</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Horario</label>
+                            <input type="text" id="editTime" value="${appointment.time}">
+                        </div>
+                    </div>
+                    <div class="appointment-actions">
+                        <button class="btn btn-success" onclick="saveEdit()">
+                            ✅ Guardar
+                        </button>
+                        <button class="btn btn-secondary" onclick="cancelEdit()">
+                            ❌ Cancelar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para agregar una nueva cita
+        function addAppointment(event) {
+            event.preventDefault();
+            
+            const clientName = document.getElementById('clientName').value.trim();
+            const service = document.getElementById('service').value;
+            const time = document.getElementById('time').value.trim();
+
+            if (clientName && service && time) {
+                const newAppointment = {
+                    id: Date.now(),
+                    clientName: clientName,
+                    service: service,
+                    time: time
+                };
+
+                appointments.push(newAppointment);
+                form.reset();
+                renderAppointments();
+                
+                // Mostrar mensaje de éxito
+                showMessage('✅ Cita agendada correctamente');
+            }
+        }
+
+        // Función para eliminar una cita
+        function deleteAppointment(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta cita?')) {
+                appointments = appointments.filter(appointment => appointment.id !== id);
+                renderAppointments();
+                showMessage('🗑️ Cita eliminada correctamente');
+            }
+        }
+
+        // Función para iniciar la edición
+        function startEditing(id) {
+            editingId = id;
+            renderAppointments();
+        }
+
+        // Función para guardar la edición
+        function saveEdit() {
+            const clientName = document.getElementById('editClientName').value.trim();
+            const service = document.getElementById('editService').value;
+            const time = document.getElementById('editTime').value.trim();
+
+            if (clientName && service && time) {
+                appointments = appointments.map(appointment => 
+                    appointment.id === editingId 
+                        ? { ...appointment, clientName, service, time }
+                        : appointment
+                );
+                editingId = null;
+                renderAppointments();
+                showMessage('✅ Cita actualizada correctamente');
+            }
+        }
+
+        // Función para cancelar la edición
+        function cancelEdit() {
+            editingId = null;
+            renderAppointments();
+        }
+
+        // Función para mostrar mensajes
+        function showMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.innerHTML = `
+                <div style="
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #059669;
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 1000;
+                    font-weight: 600;
+                ">${message}</div>
+            `;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(messageDiv);
+            }, 3000);
+        }
+
+        // Event listeners
+        form.addEventListener('submit', addAppointment);
+
+        // Soporte para Enter en campos de edición
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && editingId) {
+                event.preventDefault();
+                saveEdit();
+            }
+        });
+
+        // Renderizar las citas iniciales
+        renderAppointments();
+    </script>
+</body>
+</html>

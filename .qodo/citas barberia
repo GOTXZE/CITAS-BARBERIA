@@ -1,0 +1,299 @@
+import React, { useState } from 'react';
+
+export default function BarberShopApp() {
+  // Estado para manejar las citas
+  const [appointments, setAppointments] = useState([
+    { id: 1, clientName: 'Juan Pérez', service: 'Corte clásico', time: '10:00 AM' },
+    { id: 2, clientName: 'Carlos López', service: 'Corte + Barba', time: '11:30 AM' }
+  ]);
+  
+  // Estados para el formulario de nueva cita
+  const [newClientName, setNewClientName] = useState('');
+  const [newService, setNewService] = useState('');
+  const [newTime, setNewTime] = useState('');
+  
+  // Estados para manejar la edición
+  const [editingId, setEditingId] = useState(null);
+  const [editingClientName, setEditingClientName] = useState('');
+  const [editingService, setEditingService] = useState('');
+  const [editingTime, setEditingTime] = useState('');
+
+  // Lista de servicios disponibles
+  const services = [
+    'Corte clásico',
+    'Corte moderno',
+    'Corte + Barba',
+    'Afeitado completo',
+    'Arreglo de barba',
+    'Corte infantil'
+  ];
+
+  // Función para agregar una nueva cita
+  const addAppointment = () => {
+    if (newClientName.trim() !== '' && newService !== '' && newTime.trim() !== '') {
+      const appointment = {
+        id: Date.now(), // ID único basado en timestamp
+        clientName: newClientName.trim(),
+        service: newService,
+        time: newTime.trim()
+      };
+      setAppointments([...appointments, appointment]);
+      // Limpiar el formulario
+      setNewClientName('');
+      setNewService('');
+      setNewTime('');
+    }
+  };
+
+  // Función para eliminar una cita
+  const deleteAppointment = (id) => {
+    setAppointments(appointments.filter(appointment => appointment.id !== id));
+  };
+
+  // Función para iniciar la edición
+  const startEditing = (id, clientName, service, time) => {
+    setEditingId(id);
+    setEditingClientName(clientName);
+    setEditingService(service);
+    setEditingTime(time);
+  };
+
+  // Función para guardar la edición
+  const saveEdit = () => {
+    if (editingClientName.trim() !== '' && editingService !== '' && editingTime.trim() !== '') {
+      setAppointments(appointments.map(appointment => 
+        appointment.id === editingId 
+          ? { 
+              ...appointment, 
+              clientName: editingClientName.trim(),
+              service: editingService,
+              time: editingTime.trim()
+            }
+          : appointment
+      ));
+      setEditingId(null);
+      setEditingClientName('');
+      setEditingService('');
+      setEditingTime('');
+    }
+  };
+
+  // Función para cancelar la edición
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditingClientName('');
+    setEditingService('');
+    setEditingTime('');
+  };
+
+  // Manejar Enter en los inputs
+  const handleKeyPress = (e, action) => {
+    if (e.key === 'Enter') {
+      action();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-100 py-8 px-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">
+            ✂️ Barbería El Clásico
+          </h1>
+          <p className="text-gray-600">
+            Sistema de gestión de citas - Agenda, edita y elimina citas
+          </p>
+        </div>
+
+        {/* Formulario para agregar nueva cita */}
+        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <h2 className="text-xl font-semibold text-gray-700 mb-4">
+            🗓️ Agendar Nueva Cita
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Nombre del Cliente
+              </label>
+              <input
+                type="text"
+                value={newClientName}
+                onChange={(e) => setNewClientName(e.target.value)}
+                onKeyPress={(e) => handleKeyPress(e, addAppointment)}
+                placeholder="Ej: Juan Pérez"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Servicio
+              </label>
+              <select
+                value={newService}
+                onChange={(e) => setNewService(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              >
+                <option value="">Seleccionar servicio</option>
+                {services.map((service, index) => (
+                  <option key={index} value={service}>{service}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Horario
+              </label>
+              <input
+                type="text"
+                value={newTime}
+                onChange={(e) => setNewTime(e.target.value)}
+                onKeyPress={(e) => handleKeyPress(e, addAppointment)}
+                placeholder="Ej: 2:30 PM"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+          <button
+            onClick={addAppointment}
+            className="w-full md:w-auto px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors font-medium"
+          >
+            📅 Agendar Cita
+          </button>
+        </div>
+
+        {/* Lista de citas */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h2 className="text-xl font-semibold text-gray-700 mb-4">
+            📋 Citas del Día ({appointments.length})
+          </h2>
+          
+          {appointments.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-6xl mb-4">✂️</div>
+              <p className="text-gray-500 text-lg">
+                No hay citas agendadas. ¡Agenda la primera cita del día!
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {appointments.map((appointment) => (
+                <div
+                  key={appointment.id}
+                  className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-gradient-to-r from-amber-50 to-orange-50"
+                >
+                  {editingId === appointment.id ? (
+                    // Modo edición
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">
+                            Cliente
+                          </label>
+                          <input
+                            type="text"
+                            value={editingClientName}
+                            onChange={(e) => setEditingClientName(e.target.value)}
+                            onKeyPress={(e) => handleKeyPress(e, saveEdit)}
+                            className="w-full px-3 py-2 border border-amber-300 rounded focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            autoFocus
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">
+                            Servicio
+                          </label>
+                          <select
+                            value={editingService}
+                            onChange={(e) => setEditingService(e.target.value)}
+                            className="w-full px-3 py-2 border border-amber-300 rounded focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          >
+                            {services.map((service, index) => (
+                              <option key={index} value={service}>{service}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-600 mb-1">
+                            Horario
+                          </label>
+                          <input
+                            type="text"
+                            value={editingTime}
+                            onChange={(e) => setEditingTime(e.target.value)}
+                            onKeyPress={(e) => handleKeyPress(e, saveEdit)}
+                            className="w-full px-3 py-2 border border-amber-300 rounded focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={saveEdit}
+                          className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 text-sm font-medium transition-colors"
+                        >
+                          ✅ Guardar
+                        </button>
+                        <button
+                          onClick={cancelEdit}
+                          className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 text-sm font-medium transition-colors"
+                        >
+                          ❌ Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    // Modo visualización
+                    <div className="flex justify-between items-center">
+                      <div className="flex-1">
+                        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
+                          <div className="flex items-center gap-2">
+                            <span className="text-2xl">👤</span>
+                            <span className="font-semibold text-gray-800">
+                              {appointment.clientName}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-2xl">✂️</span>
+                            <span className="text-gray-700">
+                              {appointment.service}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-2xl">🕒</span>
+                            <span className="font-medium text-amber-700">
+                              {appointment.time}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 ml-4">
+                        <button
+                          onClick={() => startEditing(appointment.id, appointment.clientName, appointment.service, appointment.time)}
+                          className="px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm font-medium transition-colors"
+                        >
+                          ✏️ Editar
+                        </button>
+                        <button
+                          onClick={() => deleteAppointment(appointment.id)}
+                          className="px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600 text-sm font-medium transition-colors"
+                        >
+                          🗑️ Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer informativo */}
+        <div className="mt-8 text-center text-gray-500 text-sm">
+          <p>💡 Presiona Enter para agendar o guardar rápidamente</p>
+          <p className="mt-1">🕒 Horarios de atención: Lunes a Sábado 9:00 AM - 7:00 PM</p>
+        </div>
+      </div>
+    </div>
+  );
+}
